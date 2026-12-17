@@ -1,4 +1,13 @@
 <Solution>
+  <Folder Name="/Auth/">
+    <Project Path="Auth.Api/Auth.Api.csproj" />
+    <Project Path="Auth.Application/Auth.Application.csproj" />
+    <Project Path="Auth.Domain/Auth.Domain.csproj" />
+    <Project Path="Auth.Infrastructure\Auth.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+  </Folder>
   <Project Path="Common/Common.csproj" />
   <Project Path="DesktopApp\DesktopApp.csproj" />
 </Solution>

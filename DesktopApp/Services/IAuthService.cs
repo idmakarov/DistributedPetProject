@@ -11,8 +11,8 @@ public interface IAuthService
     public bool IsAuthenticated { get; }
     public event Action? AuthStateChanged;
 
-    public Task LoginAsync(string login, string password, CancellationToken ct = default);
-    public Task RegisterAndLoginAsync(string login, string name, string password, CancellationToken ct = default);
+    public Task LoginAsync(string username, string password, CancellationToken ct = default);
+    public Task RegisterAndLoginAsync(string username, string name, string password, CancellationToken ct = default);
     public Task LogoutAsync(CancellationToken ct = default);
     public Task<UserDto> FetchMeAsync(CancellationToken ct = default);
 }

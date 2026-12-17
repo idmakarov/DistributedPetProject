@@ -1,0 +1,44 @@
+using Auth.Application.Contracts;
+using Auth.Application.Interfaces;
+using Auth.Domain.Entities;
+using Auth.Domain.Repositories;
+using Common.Dto;
+using MassTransit;
+
+namespace Auth.Application.Features.Logout;
+
+public sealed class LogoutHandler(
+    IUserRepository userRepository,
+    IUnitOfWork unitOfWork,
+    IPublishEndpoint publishEndpoint)
+{
+    public async Task<LogoutResponseDto> HandleAsync(LogoutCommand command, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(command.RefreshToken))
+            throw new DomainException("Refresh token is required.");
+
+        // 1. Find user by its active refresh token
+        var user = await userRepository.GetByRefreshTokenAsync(command.RefreshToken, ct);
+        if (user is null)
+            throw new DomainException("Session not found.");
+
+        // 2. Call token revoke inside aggregate
+        user.Logout(command.RefreshToken);
+
+        // 3. Save changes to PostgreSQL
+        await unitOfWork.SaveChangesAsync(ct);
+
+        // 4. Send event RabbitMQ for audit service
+        var auditMessage = new AuditEventMessage(
+            EventId: Guid.NewGuid(),
+            UserId: user.Id,
+            Action: "UserLoggedOut",
+            IpAddress: command.IpAddress,
+            OccurredOnUtc: DateTime.UtcNow);
+
+        await publishEndpoint.Publish(auditMessage, ct);
+        user.ClearDomainEvents();
+
+        return new LogoutResponseDto(true);
+    }
+}

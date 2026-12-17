@@ -1,6 +1,6 @@
 namespace Common.Dto;
 
 public record RegisterRequestDto(
-    string Login,
+    string Username,
     string Password,
     string Name);

@@ -13,7 +13,7 @@ public partial class RegisterViewModel(IAuthService authService) : ViewModelBase
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RegisterCommand))]
-    public partial string Email { get; set; } = string.Empty;
+    public partial string Username { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RegisterCommand))]
@@ -29,7 +29,7 @@ public partial class RegisterViewModel(IAuthService authService) : ViewModelBase
     public event Action<bool?>? RequestClose;
     
     private bool CanRegister() =>
-        !string.IsNullOrWhiteSpace(Email) &&
+        !string.IsNullOrWhiteSpace(Username) &&
         !string.IsNullOrWhiteSpace(Name) &&
         !string.IsNullOrWhiteSpace(Password);
 
@@ -39,7 +39,7 @@ public partial class RegisterViewModel(IAuthService authService) : ViewModelBase
         ErrorMessage = null;
         try
         {
-            await authService.RegisterAndLoginAsync(Email.Trim(), Name.Trim(), Password, ct);
+            await authService.RegisterAndLoginAsync(Username.Trim(), Name.Trim(), Password, ct);
             RequestClose?.Invoke(true);
         }
         catch (OperationCanceledException) { }

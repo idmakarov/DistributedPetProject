@@ -14,9 +14,9 @@
                    Text="Creating account" />
 
         <StackPanel Spacing="4">
-            <TextBlock Text="Login" />
-            <TextBox PlaceholderText="Enter login"
-                     Text="{Binding Email}" />
+            <TextBlock Text="Username" />
+            <TextBox PlaceholderText="Enter username"
+                     Text="{Binding Username}" />
         </StackPanel>
 
         <StackPanel Spacing="4">

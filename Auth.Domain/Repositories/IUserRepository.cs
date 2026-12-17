@@ -1,0 +1,10 @@
+using Auth.Domain.Entities;
+
+namespace Auth.Domain.Repositories;
+
+public interface IUserRepository
+{
+    Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default);
+    Task AddAsync(User user, CancellationToken ct = default);
+    Task<User?> GetByRefreshTokenAsync(string refreshToken, CancellationToken ct = default);
+}

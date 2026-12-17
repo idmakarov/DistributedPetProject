@@ -19,11 +19,11 @@ public partial class AuthService(IApiClient apiClient) : ObservableObject, IAuth
 
     public event Action? AuthStateChanged;
 
-    public async Task LoginAsync(string login, string password, CancellationToken ct = default)
+    public async Task LoginAsync(string username, string password, CancellationToken ct = default)
     {
         var response = await apiClient.PostAsync<LoginRequestDto, LoginResponseDto>(
             $"{AuthApiUrl}/login",
-            new LoginRequestDto(login, password),
+            new LoginRequestDto(username, password),
             ct);
 
         apiClient.SetBearerToken(response.AccessToken);
@@ -33,14 +33,14 @@ public partial class AuthService(IApiClient apiClient) : ObservableObject, IAuth
         AuthStateChanged?.Invoke();
     }
 
-    public async Task RegisterAndLoginAsync(string login, string name, string password, CancellationToken ct = default)
+    public async Task RegisterAndLoginAsync(string username, string name, string password, CancellationToken ct = default)
     {
         await apiClient.PostAsync<RegisterRequestDto, RegisterResponseDto>(
             $"{AuthApiUrl}/register",
-            new RegisterRequestDto(login, name, password),
+            new RegisterRequestDto(username, name, password),
             ct);
 
-        await LoginAsync(login, password, ct);
+        await LoginAsync(username, password, ct);
     }
 
     public async Task LogoutAsync(CancellationToken ct = default)
