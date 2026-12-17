@@ -1,0 +1,73 @@
+<UserControl x:Class="DesktopApp.Views.AuthView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:DesktopApp.ViewModels"
+             d:DesignHeight="800"
+             d:DesignWidth="400"
+             x:DataType="vm:AuthViewModel"
+             mc:Ignorable="d">
+
+    <Grid>
+        <Grid IsVisible="{Binding !IsAuthenticated}"
+              RowDefinitions="Auto, *, Auto">
+            <StackPanel Grid.Row="0"
+                        Spacing="12">
+                <TextBlock Margin="0,0,0,8"
+                           HorizontalAlignment="Center"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Text="Sign in" />
+
+                <TextBox PlaceholderText="Login"
+                         Text="{Binding Login}" />
+
+                <TextBox PasswordChar="•"
+                         PlaceholderText="Password"
+                         Text="{Binding Password}" />
+
+                <Button Padding="0,8"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Command="{Binding LoginCommand}"
+                        Content="Login" />
+
+                <ProgressBar Height="4"
+                             IsIndeterminate="True"
+                             IsVisible="{Binding LoginCommand.IsRunning}" />
+
+                <TextBlock FontSize="12"
+                           Foreground="#D32F2F"
+                           IsVisible="{Binding ErrorMessage,
+                                               Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Text="{Binding ErrorMessage}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Button Grid.Row="2"
+                    Padding="0,8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Command="{Binding OpenRegisterCommand}"
+                    Content="Sign up" />
+        </Grid>
+
+        <StackPanel VerticalAlignment="Center"
+                    IsVisible="{Binding IsAuthenticated}"
+                    Spacing="16">
+            <TextBlock HorizontalAlignment="Center"
+                       FontSize="16"
+                       FontWeight="Medium"
+                       Text="You've successfully logged in!"
+                       TextWrapping="Wrap" />
+
+            <Button Padding="0,8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Command="{Binding LogoutCommand}"
+                    Content="Logout" />
+        </StackPanel>
+    </Grid>
+
+</UserControl>

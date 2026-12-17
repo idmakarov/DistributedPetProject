@@ -1,0 +1,18 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Common.Dto;
+
+namespace DesktopApp.Services;
+
+public interface IAuthService
+{
+    public UserDto? CurrentUser { get; }
+    public bool IsAuthenticated { get; }
+    public event Action? AuthStateChanged;
+
+    public Task LoginAsync(string login, string password, CancellationToken ct = default);
+    public Task RegisterAndLoginAsync(string login, string name, string password, CancellationToken ct = default);
+    public Task LogoutAsync(CancellationToken ct = default);
+    public Task<UserDto> FetchMeAsync(CancellationToken ct = default);
+}

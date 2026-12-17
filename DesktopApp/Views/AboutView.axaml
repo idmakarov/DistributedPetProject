@@ -1,0 +1,43 @@
+<UserControl x:Class="DesktopApp.Views.AboutView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:DesktopApp.ViewModels"
+             d:DesignHeight="600"
+             d:DesignWidth="800"
+             x:DataType="vm:AboutViewModel"
+             mc:Ignorable="d">
+
+    <StackPanel Spacing="12">
+        <TextBlock FontSize="20"
+                   FontWeight="SemiBold"
+                   Text="About me" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="Medium"
+                   Text="{Binding DeveloperName}" />
+
+        <TextBlock Foreground="#555555"
+                   Text="{Binding Position}" />
+
+        <StackPanel Orientation="Horizontal"
+                    Spacing="6">
+            <TextBlock VerticalAlignment="Center"
+                       FontWeight="SemiBold"
+                       Text="GitHub:" />
+            <HyperlinkButton Content="{Binding GitHubText}"
+                             NavigateUri="{Binding GitHubUrl}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal"
+                    Spacing="6">
+            <TextBlock VerticalAlignment="Center"
+                       FontWeight="SemiBold"
+                       Text="Telegram:" />
+            <HyperlinkButton Content="{Binding TelegramText}"
+                             NavigateUri="{Binding TelegramUrl}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>
+

@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace DistributedPetProjectDesktop.Views;
+namespace DesktopApp.Views;
 
 public partial class MainWindow : Window
 {

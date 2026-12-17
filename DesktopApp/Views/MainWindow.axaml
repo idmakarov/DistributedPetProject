@@ -1,26 +1,65 @@
-<Window x:Class="DistributedPetProjectDesktop.Views.MainWindow"
+<Window x:Class="DesktopApp.Views.MainWindow"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="using:DistributedPetProjectDesktop.ViewModels"
-        Title="DesktopApp"
-        d:DesignHeight="450"
+        xmlns:views="using:DesktopApp.Views"
+        xmlns:vm="using:DesktopApp.ViewModels"
+        Title="Avalonia Auth App (.NET 10)"
+        Width="860"
+        Height="520"
+        MinWidth="720"
+        MinHeight="440"
+        d:DesignHeight="600"
         d:DesignWidth="800"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
 
-    <Design.DataContext>
-        <!--
-            This only sets the DataContext for the previewer in an IDE,
-            to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs)
-        -->
-        <vm:MainWindowViewModel />
-    </Design.DataContext>
+    <Grid Margin="16"
+          ColumnDefinitions="2*, 1*"
+          ColumnSpacing="16"
+          RowDefinitions="Auto, *"
+          RowSpacing="16">
 
-    <TextBlock HorizontalAlignment="Center"
-               VerticalAlignment="Center"
-               Text="{Binding Greeting}" />
+        <ItemsControl Grid.Row="0"
+                      Grid.Column="0"
+                      ItemsSource="{Binding Pages}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="10" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageViewModelBase">
+                    <Button Padding="16,8"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext)?.NavigateToCommand}"
+                            CommandParameter="{Binding}"
+                            Content="{Binding Title}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Grid.Row="1"
+                Grid.Column="0"
+                Padding="20"
+                BorderBrush="#D0D0D0"
+                BorderThickness="1"
+                CornerRadius="8">
+            <ContentControl Content="{Binding CurrentPage}" />
+        </Border>
+
+        <Border Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="1"
+                Padding="20"
+                BorderBrush="#D0D0D0"
+                BorderThickness="1"
+                CornerRadius="8">
+            <views:AuthView DataContext="{Binding AuthViewModel}" />
+        </Border>
+
+    </Grid>
 
 </Window>

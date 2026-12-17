@@ -1,0 +1,74 @@
+<UserControl x:Class="DesktopApp.Views.ProfileView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:DesktopApp.ViewModels"
+             d:DesignHeight="600"
+             d:DesignWidth="800"
+             x:DataType="vm:ProfileViewModel"
+             mc:Ignorable="d">
+
+    <Grid>
+        <TextBlock HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="16"
+                   Foreground="#666666"
+                   IsVisible="{Binding !IsAuthenticated}"
+                   Text="Please, sing in or sign up if you don't have an account."
+                   TextAlignment="Center"
+                   TextWrapping="Wrap" />
+
+        <StackPanel IsVisible="{Binding IsAuthenticated}"
+                    Spacing="16">
+            <TextBlock FontSize="20"
+                       FontWeight="SemiBold"
+                       Text="User profile" />
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="20">
+                <Border Width="96"
+                        Height="96"
+                        Background="#EFEFEF"
+                        BorderBrush="#CCCCCC"
+                        BorderThickness="1"
+                        ClipToBounds="True"
+                        CornerRadius="48">
+                    <Image Source="{Binding AvatarBitmap}"
+                           Stretch="UniformToFill" />
+                </Border>
+
+                <StackPanel VerticalAlignment="Center"
+                            Spacing="8">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6">
+                        <TextBlock FontWeight="SemiBold"
+                                   Text="ID:" />
+                        <TextBlock Text="{Binding CurrentUser?.Id}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6">
+                        <TextBlock FontWeight="SemiBold"
+                                   Text="Name:" />
+                        <TextBlock Text="{Binding CurrentUser?.Name}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6">
+                        <TextBlock FontWeight="SemiBold"
+                                   Text="Login:" />
+                        <TextBlock Text="{Binding CurrentUser?.Login}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6">
+                        <TextBlock FontWeight="SemiBold"
+                                   Text="Role:" />
+                        <TextBlock Text="{Binding CurrentUser?.Role}" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

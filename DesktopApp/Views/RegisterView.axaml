@@ -1,0 +1,52 @@
+<UserControl x:Class="DesktopApp.Views.RegisterView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:DesktopApp.ViewModels"
+             Width="380"
+             x:DataType="vm:RegisterViewModel"
+             mc:Ignorable="d">
+    <StackPanel Margin="24"
+                Spacing="14">
+        <TextBlock FontSize="20"
+                   FontWeight="SemiBold"
+                   Text="Creating account" />
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Login" />
+            <TextBox PlaceholderText="Enter login"
+                     Text="{Binding Email}" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Name" />
+            <TextBox PlaceholderText="Enter your name"
+                     Text="{Binding Name}" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Password" />
+            <TextBox PasswordChar="•"
+                     PlaceholderText="Enter password"
+                     Text="{Binding Password}" />
+        </StackPanel>
+
+        <TextBlock Foreground="#D32F2F"
+                   IsVisible="{Binding ErrorMessage,
+                                       Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   Text="{Binding ErrorMessage}"
+                   TextWrapping="Wrap" />
+
+        <Button Margin="0,6,0,0"
+                Padding="0,10"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Command="{Binding RegisterCommand}"
+                Content="Sign up" />
+
+        <ProgressBar Height="4"
+                     IsIndeterminate="True"
+                     IsVisible="{Binding RegisterCommand.IsRunning}" />
+    </StackPanel>
+</UserControl>

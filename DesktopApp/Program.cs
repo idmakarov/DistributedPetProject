@@ -1,7 +1,7 @@
-﻿using Avalonia;
-using System;
+﻿using System;
+using Avalonia;
 
-namespace DistributedPetProjectDesktop;
+namespace DesktopApp;
 
 sealed class Program
 {
