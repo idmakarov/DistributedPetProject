@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Auth/Auth.csproj" />
   <Project Path="Common/Common.csproj" />
   <Project Path="DesktopApp\DesktopApp.csproj" />
 </Solution>
