@@ -1,5 +1,6 @@
 ﻿using Auth.Application.Features.Login;
 using Auth.Application.Features.Logout;
+using Auth.Application.Features.Refresh;
 using Auth.Application.Features.Register;
 using Auth.Application.Interfaces;
 using Auth.Domain.Repositories;
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<LoginHandler>();
         services.AddScoped<RegisterHandler>();
         services.AddScoped<LogoutHandler>();
+        services.AddScoped<RefreshTokenHandler>();
 
         // MassTransit + RabbitMQ
         services.AddMassTransit(busConfig =>

@@ -74,4 +74,34 @@ public sealed class User : Entity
             Id,
             DateTime.UtcNow));
     }
+    
+    // Refresh token business method
+    public RefreshToken RefreshSession(
+        string oldRefreshTokenValue,
+        string newRefreshTokenValue,
+        DateTime newExpiresAtUtc,
+        string ipAddress)
+    {
+        var existingToken = _refreshTokens.SingleOrDefault(t => t.Token == oldRefreshTokenValue);
+
+        if (existingToken is null || !existingToken.IsActive)
+            throw new DomainException("Refresh токен недействителен или истек.");
+
+        // Revoke used token (protection against reusage)
+        existingToken.Revoke();
+
+        // Remove expired tokens
+        _refreshTokens.RemoveAll(t => !t.IsActive && t.Id != existingToken.Id);
+
+        // Create new token
+        var newRefreshToken = new RefreshToken(Id, newRefreshTokenValue, newExpiresAtUtc);
+        _refreshTokens.Add(newRefreshToken);
+
+        RaiseDomainEvent(new TokenRefreshedDomainEvent(
+            Id,
+            ipAddress,
+            DateTime.UtcNow));
+
+        return newRefreshToken;
+    }
 }

@@ -1,4 +1,4 @@
-namespace Auth.Application.Contracts;
+namespace Common.Contracts.Audit;
 
 public sealed record AuditEventMessage(
     Guid EventId,

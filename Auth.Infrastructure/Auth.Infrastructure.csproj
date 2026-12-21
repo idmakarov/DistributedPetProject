@@ -13,6 +13,7 @@
 
     <ItemGroup>
         <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+        <PackageReference Include="MassTransit" Version="8.5.13" />
         <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.13" />
         <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />

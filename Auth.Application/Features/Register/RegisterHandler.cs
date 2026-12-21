@@ -1,8 +1,9 @@
-using Auth.Application.Contracts;
 using Auth.Application.Interfaces;
 using Auth.Domain.Entities;
 using Auth.Domain.Repositories;
-using Common.Dto;
+using Common.Contracts;
+using Common.Contracts.Audit;
+using Common.Contracts.Auth;
 using MassTransit;
 
 namespace Auth.Application.Features.Register;

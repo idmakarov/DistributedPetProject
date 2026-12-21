@@ -1,0 +1,56 @@
+using Auth.Application.Features.Login;
+using Auth.Application.Interfaces;
+using Auth.Domain.Entities;
+using Auth.Domain.Repositories;
+using Common.Contracts;
+using Common.Contracts.Audit;
+using Common.Contracts.Auth;
+using MassTransit;
+
+namespace Auth.Application.Features.Refresh;
+
+public sealed class RefreshTokenHandler(
+    IUserRepository userRepository,
+    IJwtProvider jwtProvider,
+    IUnitOfWork unitOfWork,
+    IPublishEndpoint publishEndpoint)
+{
+    public async Task<RefreshResponseDto> HandleAsync(RefreshTokenCommand command, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(command.RefreshToken))
+            throw new DomainException("Refresh token is required.");
+
+        // 1. Find user by refresh token
+        var user = await userRepository.GetByRefreshTokenAsync(command.RefreshToken, ct);
+        if (user is null)
+            throw new UnauthorizedAccessException("Refresh token is invalid.");
+
+        // 2. Generate new tokens pair
+        var newAccessToken = jwtProvider.GenerateAccessToken(user);
+        var newRefreshTokenValue = jwtProvider.GenerateRefreshToken();
+        var newExpiresAtUtc = DateTime.UtcNow.AddDays(7);
+
+        // 3. Execute rotation inside the aggregate
+        user.RefreshSession(
+            command.RefreshToken,
+            newRefreshTokenValue,
+            newExpiresAtUtc,
+            command.IpAddress ?? "unknown");
+
+        // 4. Save changes to DB
+        await unitOfWork.SaveChangesAsync(ct);
+
+        // 5. Send event to RabbitMQ for audit service
+        var auditMessage = new AuditEventMessage(
+            EventId: Guid.NewGuid(),
+            UserId: user.Id,
+            Action: "TokenRefreshed",
+            IpAddress: command.IpAddress,
+            OccurredOnUtc: DateTime.UtcNow);
+
+        await publishEndpoint.Publish(auditMessage, ct);
+        user.ClearDomainEvents();
+
+        return new RefreshResponseDto(newAccessToken, newRefreshTokenValue);
+    }
+}

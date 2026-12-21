@@ -1,4 +1,4 @@
-namespace Common.Dto;
+namespace Common.Contracts.Auth;
 
 public record RegisterResponseDto(
     Guid UserId,

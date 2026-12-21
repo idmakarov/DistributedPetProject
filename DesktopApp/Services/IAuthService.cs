@@ -1,7 +1,8 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Dto;
+using Common.Contracts;
+using Common.Contracts.Auth;
 
 namespace DesktopApp.Services;
 

@@ -2,7 +2,8 @@ using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
-using Common.Dto;
+using Common.Contracts;
+using Common.Contracts.Auth;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DesktopApp.Services;
 
