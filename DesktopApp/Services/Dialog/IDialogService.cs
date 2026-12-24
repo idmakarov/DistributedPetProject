@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using DesktopApp.ViewModels;
 
-namespace DesktopApp.Services;
+namespace DesktopApp.Services.Dialog;
 
 public interface IDialogService
 {

@@ -1,15 +1,20 @@
 using System;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using DesktopApp.Models;
 using DesktopApp.Services;
+using DesktopApp.Services.ApiClient;
+using DesktopApp.Services.Auth;
+using DesktopApp.Services.Dialog;
 using DesktopApp.ViewModels;
 using DesktopApp.Views;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using AuthService = DesktopApp.Services.Auth.AuthService;
 
 namespace DesktopApp;
 
@@ -48,25 +53,53 @@ public partial class App : Application
             services.AddSingleton<IApplicationLifetime>(_ => ApplicationLifetime);
         
         services.Configure<ApiSettings>(configuration.GetSection(ApiSettings.SectionName));
+        
+        services.AddSingleton<ITokenStore, InMemoryTokenStore>();
+        services.AddTransient<AuthHeaderHandler>();
 
-        services.AddHttpClient("FakeApi", (sp, client) =>
-        {
-            var settings = sp.GetRequiredService<IOptions<ApiSettings>>().Value;
-            client.BaseAddress = new Uri(settings.BaseUrl);
-            client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
-            
-            if (!string.IsNullOrWhiteSpace(settings.DemoKey))
-                client.DefaultRequestHeaders.Add("X-Demo-Key", settings.DemoKey);
-            
-            client.DefaultRequestHeaders.Accept.Add(
-                new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-        });
+        // 1. Anonymous Auth client (used internally by AuthHeaderHandler for /refresh)
+        services.AddHttpClient("AuthAnonymous", (sp, client) =>
+            {
+                var settings = sp.GetRequiredService<IOptions<ApiSettings>>().Value;
+                client.BaseAddress = new Uri(settings.AuthBaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
+                client.DefaultRequestHeaders.Accept.Add(
+                    new MediaTypeWithQualityHeaderValue("application/json"));
+            });
 
-        services.AddSingleton<IApiClient>(sp =>
+        // 2. Authenticated Auth client (for /login, /register, /me, /logout)
+        services.AddHttpClient("AuthApi", (sp, client) =>
+            {
+                var settings = sp.GetRequiredService<IOptions<ApiSettings>>().Value;
+                client.BaseAddress = new Uri(settings.AuthBaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
+                client.DefaultRequestHeaders.Accept.Add(
+                    new MediaTypeWithQualityHeaderValue("application/json"));
+            })
+            .AddHttpMessageHandler<AuthHeaderHandler>();
+
+        // 3. Authenticated Audit client (for /api/audit/users/{id})
+        services.AddHttpClient("AuditApi", (sp, client) =>
+            {
+                var settings = sp.GetRequiredService<IOptions<ApiSettings>>().Value;
+                client.BaseAddress = new Uri(settings.AuditBaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
+                client.DefaultRequestHeaders.Accept.Add(
+                    new MediaTypeWithQualityHeaderValue("application/json"));
+            })
+            .AddHttpMessageHandler<AuthHeaderHandler>();
+
+        // Register Keyed IApiClient instances (.NET 8 / 9 / 10)
+        services.AddKeyedSingleton<IApiClient>("Auth", (sp, _) =>
         {
             var factory = sp.GetRequiredService<IHttpClientFactory>();
-            var httpClient = factory.CreateClient("FakeApi");
-            return new ApiClient(httpClient);
+            return new ApiClient(factory.CreateClient("AuthApi"));
+        });
+
+        services.AddKeyedSingleton<IApiClient>("Audit", (sp, _) =>
+        {
+            var factory = sp.GetRequiredService<IHttpClientFactory>();
+            return new ApiClient(factory.CreateClient("AuditApi"));
         });
         
         services.AddSingleton<IAuthService, AuthService>();

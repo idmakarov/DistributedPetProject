@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Contracts.Auth;
 
-namespace DesktopApp.Services;
+namespace DesktopApp.Services.Auth;
 
 public interface IAuthService
 {

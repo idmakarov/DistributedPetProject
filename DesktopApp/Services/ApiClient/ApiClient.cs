@@ -6,10 +6,15 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DesktopApp.Services;
+namespace DesktopApp.Services.ApiClient;
 
 public class ApiClient(HttpClient httpClient) : IApiClient
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+    
     public void SetBearerToken(string? token)
     {
         httpClient.DefaultRequestHeaders.Authorization = string.IsNullOrWhiteSpace(token)
@@ -29,16 +34,6 @@ public class ApiClient(HttpClient httpClient) : IApiClient
         return await ReadJsonAsync<TResponse>(response, ct);
     }
 
-    public async Task PostAsync(string endpoint, CancellationToken ct = default)
-    {
-        var response = await httpClient.PostAsync(endpoint, null, ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            var error = await response.Content.ReadAsStringAsync(ct);
-            throw new HttpRequestException($"API error ({(int)response.StatusCode}): {error}");
-        }
-    }
-
     private static async Task<T> ReadJsonAsync<T>(HttpResponseMessage response, CancellationToken ct)
     {
         var rawContent = await response.Content.ReadAsStringAsync(ct);
@@ -53,7 +48,7 @@ public class ApiClient(HttpClient httpClient) : IApiClient
             throw new InvalidOperationException("Server has returned HTML instead of JSON.");
         }
 
-        return JsonSerializer.Deserialize<T>(rawContent)
+        return JsonSerializer.Deserialize<T>(rawContent, JsonOptions)
                ?? throw new InvalidOperationException("Empty response from server.");
     }
 }

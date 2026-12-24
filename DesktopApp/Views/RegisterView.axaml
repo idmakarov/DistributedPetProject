@@ -19,11 +19,11 @@
                      Text="{Binding Username}" />
         </StackPanel>
 
-        <StackPanel Spacing="4">
+        <!--<StackPanel Spacing="4">
             <TextBlock Text="Name" />
             <TextBox PlaceholderText="Enter your name"
                      Text="{Binding Name}" />
-        </StackPanel>
+        </StackPanel>-->
 
         <StackPanel Spacing="4">
             <TextBlock Text="Password" />

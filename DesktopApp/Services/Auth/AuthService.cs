@@ -3,13 +3,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Contracts.Auth;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DesktopApp.Services.ApiClient;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace DesktopApp.Services;
+namespace DesktopApp.Services.Auth;
 
-public partial class AuthService(IApiClient apiClient) : ObservableObject, IAuthService
+public partial class AuthService(
+    [FromKeyedServices("Auth")] IApiClient authApi,
+    ITokenStore tokenStore) : ObservableObject, IAuthService
 {
     private const string AuthApiUrl = "api/auth";
-    private string? _refreshToken;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAuthenticated))]
@@ -21,23 +24,22 @@ public partial class AuthService(IApiClient apiClient) : ObservableObject, IAuth
 
     public async Task LoginAsync(string username, string password, CancellationToken ct = default)
     {
-        var response = await apiClient.PostAsync<LoginRequestDto, LoginResponseDto>(
+        var response = await authApi.PostAsync<LoginRequestDto, LoginResponseDto>(
             $"{AuthApiUrl}/login",
             new LoginRequestDto(username, password),
             ct);
 
-        apiClient.SetBearerToken(response.AccessToken);
+        tokenStore.SetTokens(response.AccessToken, response.RefreshToken);
         
-        _refreshToken = response.RefreshToken;
-        CurrentUser = await FetchMeAsync(ct); // here comes the avatar
+        CurrentUser = await FetchMeAsync(ct);
         AuthStateChanged?.Invoke();
     }
 
     public async Task RegisterAndLoginAsync(string username, string name, string password, CancellationToken ct = default)
     {
-        await apiClient.PostAsync<RegisterRequestDto, RegisterResponseDto>(
+        await authApi.PostAsync<RegisterRequestDto, RegisterResponseDto>(
             $"{AuthApiUrl}/register",
-            new RegisterRequestDto(username, name, password),
+            new RegisterRequestDto(username, password),
             ct);
 
         await LoginAsync(username, password, ct);
@@ -47,13 +49,12 @@ public partial class AuthService(IApiClient apiClient) : ObservableObject, IAuth
     {
         try
         {
-            var body = new LogoutRequestDto(_refreshToken ?? string.Empty);
-            await apiClient.PostAsync<LogoutRequestDto, LogoutResponseDto>($"{AuthApiUrl}/logout", body, ct);
+            var body = new LogoutRequestDto(tokenStore.RefreshToken ?? string.Empty);
+            await authApi.PostAsync<LogoutRequestDto, LogoutResponseDto>($"{AuthApiUrl}/logout", body, ct);
         }
         finally
         {
-            apiClient.SetBearerToken(null);
-            _refreshToken = null;
+            tokenStore.Clear();
             CurrentUser = null;
             AuthStateChanged?.Invoke();
         }
@@ -61,7 +62,7 @@ public partial class AuthService(IApiClient apiClient) : ObservableObject, IAuth
 
     public async Task<UserDto> FetchMeAsync(CancellationToken ct)
     {
-        var response = await apiClient.GetAsync<UserDto>($"{AuthApiUrl}/me", ct);
+        var response = await authApi.GetAsync<UserDto>($"{AuthApiUrl}/me", ct);
         return response;
     }
 }

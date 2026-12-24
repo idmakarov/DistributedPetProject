@@ -4,7 +4,7 @@ public class ApiSettings
 {
     public const string SectionName = "ApiSettings";
 
-    public string BaseUrl { get; set; } = string.Empty;
-    public int TimeoutSeconds { get; set; } = 30;
-    public string? DemoKey { get; set; }
+    public string AuthBaseUrl { get; init; } = string.Empty;
+    public string AuditBaseUrl { get; init; } = string.Empty;
+    public int TimeoutSeconds { get; init; } = 30;
 }

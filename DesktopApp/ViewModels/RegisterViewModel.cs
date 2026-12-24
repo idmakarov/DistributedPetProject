@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DesktopApp.Services;
+using DesktopApp.Services.Auth;
+using DesktopApp.Services.Dialog;
 
 namespace DesktopApp.ViewModels;
 
@@ -17,7 +19,7 @@ public partial class RegisterViewModel(IAuthService authService) : ViewModelBase
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RegisterCommand))]
-    public partial string Name { get; set; } = string.Empty;
+    public partial string Name { get; set; } = "string.Empty";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RegisterCommand))]

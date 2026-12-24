@@ -5,7 +5,7 @@ using DesktopApp.ViewModels;
 using DesktopApp.Views;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DesktopApp.Services;
+namespace DesktopApp.Services.Dialog;
 
 public class DialogService(
     IServiceProvider serviceProvider,

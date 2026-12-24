@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DesktopApp.Services;
+using DesktopApp.Services.Auth;
+using DesktopApp.Services.Dialog;
 
 namespace DesktopApp.ViewModels;
 

@@ -1,6 +1,6 @@
 using System;
 
-namespace DesktopApp.Services;
+namespace DesktopApp.Services.Dialog;
 
 public interface IClosableDialog
 {

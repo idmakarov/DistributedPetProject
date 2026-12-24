@@ -1,9 +1,10 @@
 <Window x:Class="DesktopApp.Views.DialogWindow"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialog="clr-namespace:DesktopApp.Services.Dialog"
         xmlns:services="using:DesktopApp.Services"
         Title="{Binding Title}"
-        x:DataType="services:IClosableDialog"
+        x:DataType="dialog:IClosableDialog"
         CanResize="False"
         SizeToContent="WidthAndHeight"
         WindowStartupLocation="CenterOwner">

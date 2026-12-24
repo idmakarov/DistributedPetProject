@@ -5,6 +5,7 @@ using Avalonia.Media.Imaging;
 using Common.Contracts.Auth;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DesktopApp.Services;
+using DesktopApp.Services.Auth;
 
 namespace DesktopApp.ViewModels;
 
