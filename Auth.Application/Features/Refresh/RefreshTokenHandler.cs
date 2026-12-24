@@ -13,7 +13,9 @@ public sealed class RefreshTokenHandler(
     IUnitOfWork unitOfWork,
     IPublishEndpoint publishEndpoint)
 {
-    public async Task<RefreshResponseDto> HandleAsync(RefreshTokenCommand command, CancellationToken ct = default)
+    public async Task<RefreshTokenResponseDto> HandleAsync(RefreshTokenRequestDto command,
+        string? ipAddress,
+        CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(command.RefreshToken))
             throw new DomainException("Refresh token is required.");
@@ -33,7 +35,7 @@ public sealed class RefreshTokenHandler(
             command.RefreshToken,
             newRefreshTokenValue,
             newExpiresAtUtc,
-            command.IpAddress ?? "unknown");
+            ipAddress ?? "unknown");
 
         // 4. Send event to RabbitMQ for audit service
         // First, publish a message to the Outbox
@@ -41,7 +43,7 @@ public sealed class RefreshTokenHandler(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
             Action: "TokenRefreshed",
-            IpAddress: command.IpAddress,
+            IpAddress: ipAddress,
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);
@@ -50,6 +52,6 @@ public sealed class RefreshTokenHandler(
         await unitOfWork.SaveChangesAsync(ct);
         user.ClearDomainEvents();
 
-        return new RefreshResponseDto(newAccessToken, newRefreshTokenValue);
+        return new RefreshTokenResponseDto(newAccessToken, newRefreshTokenValue);
     }
 }

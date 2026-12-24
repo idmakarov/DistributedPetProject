@@ -1,5 +1,5 @@
 namespace Common.Contracts.Auth;
 
-public sealed record RefreshResponseDto(
+public sealed record RefreshTokenResponseDto(
     string AccessToken,
     string RefreshToken);

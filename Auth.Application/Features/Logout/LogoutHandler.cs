@@ -12,7 +12,9 @@ public sealed class LogoutHandler(
     IUnitOfWork unitOfWork,
     IPublishEndpoint publishEndpoint)
 {
-    public async Task<LogoutResponseDto> HandleAsync(LogoutCommand command, CancellationToken ct = default)
+    public async Task<LogoutResponseDto> HandleAsync(LogoutRequestDto command,
+        string? ipAddress,
+        CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(command.RefreshToken))
             throw new DomainException("Refresh token is required.");
@@ -31,7 +33,7 @@ public sealed class LogoutHandler(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
             Action: "UserLoggedOut",
-            IpAddress: command.IpAddress,
+            IpAddress: ipAddress,
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);

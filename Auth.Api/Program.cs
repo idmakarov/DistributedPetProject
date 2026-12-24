@@ -3,6 +3,7 @@ using Auth.Api.Middlewares;
 using Auth.Infrastructure;
 using Auth.Infrastructure.Persistence;
 using Common.Extensions;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,9 @@ builder.Services.AddSwaggerWithJwt("Auth Service API");
 
 // Add Authentication
 builder.Services.AddJwtAuthentication(builder.Configuration);
+
+// Add validation
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 // Add Infrastructure layer (DB, repos, JWT, MassTransit, handlers)
 builder.Services.AddInfrastructure(builder.Configuration);

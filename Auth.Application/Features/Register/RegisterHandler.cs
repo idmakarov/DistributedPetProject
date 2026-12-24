@@ -13,7 +13,9 @@ public sealed class RegisterHandler(
     IUnitOfWork unitOfWork,
     IPublishEndpoint publishEndpoint)
 {
-    public async Task<RegisterResponseDto> HandleAsync(RegisterCommand command, CancellationToken ct = default)
+    public async Task<RegisterResponseDto> HandleAsync(RegisterRequestDto command,
+        string? ipAddress,
+        CancellationToken ct = default)
     {
         var normalizedUsername = command.Username.Trim().ToLowerInvariant();
 
@@ -35,7 +37,7 @@ public sealed class RegisterHandler(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
             Action: "UserRegistered",
-            IpAddress: command.IpAddress,
+            IpAddress: ipAddress,
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);

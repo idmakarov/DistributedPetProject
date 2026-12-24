@@ -13,7 +13,9 @@ public sealed class LoginHandler(
     IUnitOfWork unitOfWork,
     IPublishEndpoint publishEndpoint) // Standard interface of MassTransit for publishing to RabbitMQ
 {
-    public async Task<LoginResponseDto> HandleAsync(LoginCommand command, CancellationToken ct = default)
+    public async Task<LoginResponseDto> HandleAsync(LoginRequestDto command,
+        string? ipAddress,
+        CancellationToken ct = default)
     {
         // 1. Search user by normalized username
         var normalizedUsername = command.Username.Trim().ToLowerInvariant();
@@ -33,7 +35,7 @@ public sealed class LoginHandler(
         var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(7);
 
         // 4. Call aggregate's business method (it creates RefreshToken and domain event)
-        user.Login(refreshTokenValue, refreshTokenExpiresAt, command.IpAddress ?? "unknown");
+        user.Login(refreshTokenValue, refreshTokenExpiresAt, ipAddress ?? "unknown");
 
         // 5. Publish integration event to RabbitMQ for audit service
         // First, publish a message to the Outbox (it will be recorded in the EF Core ChangeTracker)
@@ -41,7 +43,7 @@ public sealed class LoginHandler(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
             Action: "UserLoggedIn",
-            IpAddress: command.IpAddress,
+            IpAddress: ipAddress,
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);
