@@ -11,6 +11,9 @@
   <Folder Name="/Solution Items/">
     <File Path="compose.yaml" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Auth.Domain.UnitTests/Auth.Domain.UnitTests.csproj" />
+  </Folder>
   <Project Path="Common/Common.csproj" />
   <Project Path="DesktopApp\DesktopApp.csproj" />
 </Solution>
