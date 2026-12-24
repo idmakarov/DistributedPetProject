@@ -1,7 +1,6 @@
 using Auth.Application.Interfaces;
 using Auth.Domain.Entities;
 using Auth.Domain.Repositories;
-using Common.Contracts;
 using Common.Contracts.Audit;
 using Common.Contracts.Auth;
 using MassTransit;
@@ -26,10 +25,8 @@ public sealed class LogoutHandler(
         // 2. Call token revoke inside aggregate
         user.Logout(command.RefreshToken);
 
-        // 3. Save changes to PostgreSQL
-        await unitOfWork.SaveChangesAsync(ct);
-
-        // 4. Send event RabbitMQ for audit service
+        // 3. Send event RabbitMQ for audit service
+        // First, publish a message to the Outbox
         var auditMessage = new AuditEventMessage(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
@@ -38,6 +35,9 @@ public sealed class LogoutHandler(
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);
+
+        // 4. Then save changes and outbox to PostgreSQL
+        await unitOfWork.SaveChangesAsync(ct);
         user.ClearDomainEvents();
 
         return new LogoutResponseDto(true);

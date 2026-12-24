@@ -1,6 +1,5 @@
 using Audit.Api.Entities;
 using Audit.Api.Persistence;
-using Common.Contracts;
 using Common.Contracts.Audit;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;

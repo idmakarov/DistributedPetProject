@@ -1,6 +1,5 @@
 using Auth.Application.Interfaces;
 using Auth.Domain.Repositories;
-using Common.Contracts;
 using Common.Contracts.Audit;
 using Common.Contracts.Auth;
 using MassTransit;
@@ -36,10 +35,8 @@ public sealed class LoginHandler(
         // 4. Call aggregate's business method (it creates RefreshToken and domain event)
         user.Login(refreshTokenValue, refreshTokenExpiresAt, command.IpAddress ?? "unknown");
 
-        // 5. Save changes to PostgreSQL
-        await unitOfWork.SaveChangesAsync(ct);
-
-        // 6. Publish integration event to RabbitMQ for audit service
+        // 5. Publish integration event to RabbitMQ for audit service
+        // First, publish a message to the Outbox (it will be recorded in the EF Core ChangeTracker)
         var auditMessage = new AuditEventMessage(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
@@ -48,6 +45,9 @@ public sealed class LoginHandler(
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);
+
+        // 6. Then, save both the user/token and the Outbox message within a single PostgreSQL transaction.
+        await unitOfWork.SaveChangesAsync(ct);
         user.ClearDomainEvents();
 
         return new LoginResponseDto(accessToken, refreshTokenValue, user.Id);

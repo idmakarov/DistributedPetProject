@@ -1,8 +1,6 @@
-using Auth.Application.Features.Login;
 using Auth.Application.Interfaces;
 using Auth.Domain.Entities;
 using Auth.Domain.Repositories;
-using Common.Contracts;
 using Common.Contracts.Audit;
 using Common.Contracts.Auth;
 using MassTransit;
@@ -37,10 +35,8 @@ public sealed class RefreshTokenHandler(
             newExpiresAtUtc,
             command.IpAddress ?? "unknown");
 
-        // 4. Save changes to DB
-        await unitOfWork.SaveChangesAsync(ct);
-
-        // 5. Send event to RabbitMQ for audit service
+        // 4. Send event to RabbitMQ for audit service
+        // First, publish a message to the Outbox
         var auditMessage = new AuditEventMessage(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
@@ -49,6 +45,9 @@ public sealed class RefreshTokenHandler(
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);
+
+        // 5. Then save changes and outbox to DB
+        await unitOfWork.SaveChangesAsync(ct);
         user.ClearDomainEvents();
 
         return new RefreshResponseDto(newAccessToken, newRefreshTokenValue);

@@ -1,13 +1,14 @@
 using Audit.Api.Consumers;
 using Audit.Api.Endpoints;
 using Audit.Api.Persistence;
+using Common.Extensions;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerWithJwt("Audit Service API");
+builder.Services.AddJwtAuthentication(builder.Configuration);
 
 // Add DB for audit
 builder.Services.AddDbContext<AuditDbContext>(options =>
@@ -41,6 +42,9 @@ using (var scope = app.Services.CreateScope())
 
 app.UseSwagger();
 app.UseSwaggerUI();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapAuditEndpoints();
 

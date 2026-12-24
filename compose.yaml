@@ -32,6 +32,9 @@
       - RabbitMq__Host=rabbitmq
       - RabbitMq__Username=guest
       - RabbitMq__Password=guest
+      - Jwt__SecretKey=super-secret-key-for-pet-project-minimum-32-chars
+      - Jwt__Issuer=AuthService
+      - Jwt__Audience=AuthClients
     depends_on:
       postgres:
         condition: service_healthy

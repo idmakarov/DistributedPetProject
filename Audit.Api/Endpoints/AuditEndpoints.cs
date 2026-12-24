@@ -1,3 +1,5 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Audit.Api.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,9 +12,15 @@ public static class AuditEndpoints
         // Retrieve last 50 records for selected userId
         app.MapGet("/api/audit/users/{userId:guid}", async (
             Guid userId,
+            ClaimsPrincipal currentUser,
             AuditDbContext dbContext,
             CancellationToken ct) =>
         {
+            var currentUserId = currentUser.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            
+            if (currentUserId != userId.ToString())
+                return Results.Forbid();
+            
             var logs = await dbContext.AuditLogs
                 .AsNoTracking()
                 .Where(x => x.UserId == userId)
@@ -21,6 +29,7 @@ public static class AuditEndpoints
                 .ToListAsync(ct);
 
             return Results.Ok(logs);
-        });
+        })
+        .RequireAuthorization();
     }
 }

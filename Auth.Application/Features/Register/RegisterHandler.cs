@@ -1,7 +1,6 @@
 using Auth.Application.Interfaces;
 using Auth.Domain.Entities;
 using Auth.Domain.Repositories;
-using Common.Contracts;
 using Common.Contracts.Audit;
 using Common.Contracts.Auth;
 using MassTransit;
@@ -26,12 +25,12 @@ public sealed class RegisterHandler(
         // 2. Hash password and create User aggregate
         var passwordHash = passwordHasher.Hash(command.Password);
         var user = User.Register(normalizedUsername, passwordHash);
-
-        // 3. Save to PostgreSQL
+        
+        // 3. Add the new User to EF Core's ChangeTracker
         await userRepository.AddAsync(user, ct);
-        await unitOfWork.SaveChangesAsync(ct);
 
         // 4. Send event to RabbitMQ for audit service
+        // First, publish a message to the Outbox
         var auditMessage = new AuditEventMessage(
             EventId: Guid.NewGuid(),
             UserId: user.Id,
@@ -40,6 +39,9 @@ public sealed class RegisterHandler(
             OccurredOnUtc: DateTime.UtcNow);
 
         await publishEndpoint.Publish(auditMessage, ct);
+
+        // 5. Then save changes and outbox to PostgreSQL
+        await unitOfWork.SaveChangesAsync(ct);
         user.ClearDomainEvents();
 
         return new RegisterResponseDto(user.Id, user.CreatedAtUtc);

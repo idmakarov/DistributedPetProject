@@ -41,6 +41,16 @@ public static class DependencyInjection
         // MassTransit + RabbitMQ
         services.AddMassTransit(busConfig =>
         {
+            busConfig.AddEntityFrameworkOutbox<AuthDbContext>(outbox =>
+            {
+                // Set DB provider (PostgreSQL) for proper locks when worker reads the queue
+                outbox.UsePostgres();
+                
+                // Enable Bus Outbox: intercept IPublishEndpoint.Publish() calls
+                // and save them to DB before SaveChangesAsync() call
+                outbox.UseBusOutbox();
+            });
+            
             busConfig.UsingRabbitMq((context, cfg) =>
             {
                 cfg.Host(configuration["RabbitMq:Host"], "/", h =>
