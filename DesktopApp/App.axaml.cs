@@ -119,6 +119,7 @@ public partial class App : Application
         services.AddTransient<MainWindowViewModel>();
         services.AddTransient<RegisterViewModel>();
         services.AddTransient<AuthViewModel>();
+        services.AddTransient<AuditViewModel>();
         services.AddTransient<ProfileViewModel>();
         services.AddTransient<AboutViewModel>();
     }

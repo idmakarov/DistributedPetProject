@@ -1,0 +1,92 @@
+<UserControl x:Class="DesktopApp.Views.AuditView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:audit="using:Common.Contracts.Audit"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:DesktopApp.ViewModels"
+             d:DesignHeight="450"
+             d:DesignWidth="800"
+             x:DataType="vm:AuditViewModel"
+             mc:Ignorable="d">
+
+
+    <Grid IsVisible="{Binding IsAuthenticated}"
+          RowDefinitions="Auto, Auto, *, Auto"
+          RowSpacing="12">
+
+        <!--  Header & Refresh Button  -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*, Auto">
+            <StackPanel Grid.Column="0"
+                        Spacing="2">
+                <TextBlock FontSize="16"
+                           FontWeight="SemiBold"
+                           Text="Security &amp; Activity" />
+                <TextBlock FontSize="12"
+                           Foreground="#666666"
+                           Text="Recent account events from Audit Service" />
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    Padding="10,6"
+                    Command="{Binding LoadAuditLogsCommand}"
+                    Content="Refresh" />
+        </Grid>
+
+        <!--  Loading & Error States  -->
+        <StackPanel Grid.Row="1"
+                    Spacing="4">
+            <ProgressBar Height="3"
+                         IsIndeterminate="True"
+                         IsVisible="{Binding LoadAuditLogsCommand.IsRunning}" />
+
+            <TextBlock FontSize="12"
+                       Foreground="#D32F2F"
+                       IsVisible="{Binding AuditErrorMessage,
+                                           Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Text="{Binding AuditErrorMessage}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!--  Scrollable Audit Logs List  -->
+        <Border Grid.Row="2"
+                Padding="4"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                CornerRadius="6">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding AuditLogs}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="audit:AuditEventMessage">
+                            <Border Padding="8,6"
+                                    BorderBrush="#F0F0F0"
+                                    BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <StackPanel Grid.Column="0"
+                                                Spacing="2">
+                                        <TextBlock FontSize="13"
+                                                   FontWeight="Medium"
+                                                   Text="{Binding Action}" />
+                                        <TextBlock FontSize="11"
+                                                   Foreground="#757575"
+                                                   Text="{Binding IpAddress,
+                                                                  StringFormat='IP: {0}',
+                                                                  TargetNullValue='IP: unknown'}" />
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               FontSize="11"
+                                               Foreground="#757575"
+                                               Text="{Binding LocalTimeFormatted}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+
+</UserControl>

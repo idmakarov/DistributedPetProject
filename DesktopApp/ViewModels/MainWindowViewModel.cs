@@ -16,6 +16,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel(
         AuthViewModel authViewModel,
+        AuditViewModel auditViewModel,
         ProfileViewModel profileViewModel,
         AboutViewModel aboutViewModel)
     {
@@ -24,6 +25,7 @@ public partial class MainWindowViewModel : ViewModelBase
         Pages =
         [
             profileViewModel,
+            auditViewModel,
             aboutViewModel
         ];
         CurrentPage = Pages.First();
