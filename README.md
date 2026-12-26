@@ -6,7 +6,7 @@ The system demonstrates end-to-end authentication with JWT token rotation, relia
 
 ---
 
-## 🏗 Architecture Overview
+## Architecture Overview
 
 The solution is split into two backend microservices, a shared contracts library, and a cross-platform desktop client:
 
@@ -43,7 +43,7 @@ The solution is split into two backend microservices, a shared contracts library
 
 ---
 
-## 🚀 Tech Stack
+## Tech Stack
 
 ### Backend
 * **.NET 10 / ASP.NET Core Minimal APIs**
@@ -66,7 +66,7 @@ The solution is split into two backend microservices, a shared contracts library
 
 ---
 
-## 🛠️ Getting Started
+## Getting Started
 
 ### Prerequisites
 * [Docker](https://docker.com) & Docker Compose
@@ -100,7 +100,7 @@ dotnet test
 
 ---
 
-## ✨ Key Features Implemented
+## Key Features Implemented
 
 * **Stateful Refresh Token Rotation:** Issuing a new token pair via `/api/auth/refresh` immediately revokes the old refresh token to prevent replay attacks.
 * **Transactional Outbox:** `Auth.Api` saves user changes and outgoing audit events in a single atomic PostgreSQL transaction, guaranteeing message delivery even if RabbitMQ is temporarily offline.
