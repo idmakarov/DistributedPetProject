@@ -18,7 +18,12 @@
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-        
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8080/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3  
+  
   audit-api:
     container_name: audit-service-api
     build:
@@ -40,6 +45,11 @@
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8080/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
   postgres:
     image: postgres:17-alpine

@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSwaggerWithJwt("Audit Service API");
 builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddServiceHealthChecks(builder.Configuration);
 
 // Add DB for audit
 builder.Services.AddDbContext<AuditDbContext>(options =>
@@ -46,6 +47,7 @@ app.UseSwaggerUI();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapServiceHealthChecks();
 app.MapAuditEndpoints();
 
 app.Run();

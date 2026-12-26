@@ -80,8 +80,8 @@ docker compose up --build
 ```
 
 Once running, the following endpoints are available:
-* **Auth Service Swagger UI:** `http://localhost:5000/swagger`
-* **Audit Service Swagger UI:** `http://localhost:5001/swagger`
+* **Auth Service Swagger UI:** `http://localhost:5000/swagger` (Health: `http://localhost:5000/health`)
+* **Audit Service Swagger UI:** `http://localhost:5001/swagger` (Health: `http://localhost:5001/health`)
 * **RabbitMQ Management Console:** `http://localhost:15672` (default credentials: `guest` / `guest`)
 
 *(EF Core migrations are applied automatically to both `auth_db` and `audit_db` when the containers start).*
@@ -107,3 +107,5 @@ dotnet test
 * **Idempotent Audit Consumer:** `Audit.Api` uses the event's `EventId` as the primary key to safely ignore duplicate message deliveries.
 * **Cross-Service Authorization:** Both `Auth.Api` and `Audit.Api` validate stateless JWTs independently without synchronous inter-service HTTP calls.
 * **Seamless Desktop UX:** The desktop client encrypts session tokens on disk, restores sessions automatically on startup, parses `ProblemDetails` validation errors for the UI, and transparently refreshes expired JWTs on `401` responses.
+* **Service Health Checks:** Both microservices expose `/health` endpoints reporting real-time connectivity status for PostgreSQL and RabbitMQ, integrated with Docker Compose health checks.
+

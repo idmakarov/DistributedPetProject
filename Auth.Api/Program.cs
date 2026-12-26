@@ -20,6 +20,9 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 // Add Infrastructure layer (DB, repos, JWT, MassTransit, handlers)
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// Add service health checks
+builder.Services.AddServiceHealthChecks(builder.Configuration);
+
 var app = builder.Build();
 
 // Add global exception middleware
@@ -40,6 +43,7 @@ app.UseSwaggerUI();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapServiceHealthChecks();
 app.MapAuthEndpoints();
 
 app.Run();
