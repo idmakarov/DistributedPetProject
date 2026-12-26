@@ -8,10 +8,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DesktopApp.Services.Auth;
 
-public partial class AuthService(
-    [FromKeyedServices("Auth")] IApiClient authApi,
-    ITokenStore tokenStore) : ObservableObject, IAuthService
+public partial class AuthService : ObservableObject, IAuthService
 {
+    private readonly IApiClient _authApi;
+    private readonly ITokenStore _tokenStore;
+
     private const string AuthApiUrl = "api/auth";
 
     [ObservableProperty]
@@ -22,22 +23,68 @@ public partial class AuthService(
 
     public event Action? AuthStateChanged;
 
+    /// <inheritdoc/>
+    public AuthService([FromKeyedServices("Auth")] IApiClient authApi,
+        ITokenStore tokenStore)
+    {
+        _authApi = authApi;
+        _tokenStore = tokenStore;
+
+        _tokenStore.SessionExpired += OnSessionExpired;
+    }
+
+    private void OnSessionExpired()
+    {
+        if (CurrentUser is null)
+            return;
+        
+        CurrentUser = null;
+        AuthStateChanged?.Invoke();
+    }
+    
+    public async Task<bool> TryRestoreSessionAsync(CancellationToken ct = default)
+    {
+        await _tokenStore.LoadAsync(ct);
+
+        if (string.IsNullOrWhiteSpace(_tokenStore.RefreshToken))
+            return false;
+
+        try
+        {
+            var response = await _authApi.PostAsync<RefreshTokenRequestDto, RefreshTokenResponseDto>(
+                $"{AuthApiUrl}/refresh",
+                new RefreshTokenRequestDto(_tokenStore.RefreshToken),
+                ct);
+
+            _tokenStore.SetTokens(response.AccessToken, response.RefreshToken);
+
+            CurrentUser = await FetchMeAsync(ct);
+            AuthStateChanged?.Invoke();
+            return true;
+        }
+        catch
+        {
+            _tokenStore.Clear();
+            return false;
+        }
+    }
+
     public async Task LoginAsync(string username, string password, CancellationToken ct = default)
     {
-        var response = await authApi.PostAsync<LoginRequestDto, LoginResponseDto>(
+        var response = await _authApi.PostAsync<LoginRequestDto, LoginResponseDto>(
             $"{AuthApiUrl}/login",
             new LoginRequestDto(username, password),
             ct);
 
-        tokenStore.SetTokens(response.AccessToken, response.RefreshToken);
+        _tokenStore.SetTokens(response.AccessToken, response.RefreshToken);
         
         CurrentUser = await FetchMeAsync(ct);
         AuthStateChanged?.Invoke();
     }
 
-    public async Task RegisterAndLoginAsync(string username, string name, string password, CancellationToken ct = default)
+    public async Task RegisterAndLoginAsync(string username, string password, CancellationToken ct = default)
     {
-        await authApi.PostAsync<RegisterRequestDto, RegisterResponseDto>(
+        await _authApi.PostAsync<RegisterRequestDto, RegisterResponseDto>(
             $"{AuthApiUrl}/register",
             new RegisterRequestDto(username, password),
             ct);
@@ -49,20 +96,21 @@ public partial class AuthService(
     {
         try
         {
-            var body = new LogoutRequestDto(tokenStore.RefreshToken ?? string.Empty);
-            await authApi.PostAsync<LogoutRequestDto, LogoutResponseDto>($"{AuthApiUrl}/logout", body, ct);
+            if (!string.IsNullOrWhiteSpace(_tokenStore.RefreshToken))
+            {
+                var body = new LogoutRequestDto(_tokenStore.RefreshToken);
+                await _authApi.PostAsync<LogoutRequestDto, LogoutResponseDto>($"{AuthApiUrl}/logout", body, ct);
+            }
         }
         finally
         {
-            tokenStore.Clear();
-            CurrentUser = null;
-            AuthStateChanged?.Invoke();
+            _tokenStore.Clear(); // will trigger OnSessionExpired()
         }
     }
 
     public async Task<UserDto> FetchMeAsync(CancellationToken ct)
     {
-        var response = await authApi.GetAsync<UserDto>($"{AuthApiUrl}/me", ct);
+        var response = await _authApi.GetAsync<UserDto>($"{AuthApiUrl}/me", ct);
         return response;
     }
 }

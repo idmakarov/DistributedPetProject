@@ -1,9 +1,10 @@
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DesktopApp.Services;
+using DesktopApp.Models;
 using DesktopApp.Services.Auth;
 using DesktopApp.Services.Dialog;
 
@@ -41,8 +42,20 @@ public partial class RegisterViewModel(IAuthService authService) : ViewModelBase
         ErrorMessage = null;
         try
         {
-            await authService.RegisterAndLoginAsync(Username.Trim(), Name.Trim(), Password, ct);
+            await authService.RegisterAndLoginAsync(Username.Trim(), Password, ct);
             RequestClose?.Invoke(true);
+        }
+        catch (ApiException ex) when (ex.HasValidationErrors)
+        {
+            ErrorMessage = ex.GetFormattedValidationErrors();
+        }
+        catch (ApiException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "Could not connect to server. Check your network connection and try again.";
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)

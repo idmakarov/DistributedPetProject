@@ -7,12 +7,13 @@ namespace DesktopApp.Services.Auth;
 
 public interface IAuthService
 {
-    public UserDto? CurrentUser { get; }
-    public bool IsAuthenticated { get; }
-    public event Action? AuthStateChanged;
+    UserDto? CurrentUser { get; }
+    bool IsAuthenticated { get; }
+    event Action? AuthStateChanged;
 
-    public Task LoginAsync(string username, string password, CancellationToken ct = default);
-    public Task RegisterAndLoginAsync(string username, string name, string password, CancellationToken ct = default);
-    public Task LogoutAsync(CancellationToken ct = default);
-    public Task<UserDto> FetchMeAsync(CancellationToken ct = default);
+    Task LoginAsync(string username, string password, CancellationToken ct = default);
+    Task RegisterAndLoginAsync(string username, string password, CancellationToken ct = default);
+    Task LogoutAsync(CancellationToken ct = default);
+    Task<UserDto> FetchMeAsync(CancellationToken ct = default);
+    Task<bool> TryRestoreSessionAsync(CancellationToken ct = default);
 }

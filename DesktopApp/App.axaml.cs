@@ -1,16 +1,17 @@
 using System;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using DesktopApp.Models;
-using DesktopApp.Services;
 using DesktopApp.Services.ApiClient;
 using DesktopApp.Services.Auth;
 using DesktopApp.Services.Dialog;
 using DesktopApp.ViewModels;
 using DesktopApp.Views;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -54,7 +55,17 @@ public partial class App : Application
         
         services.Configure<ApiSettings>(configuration.GetSection(ApiSettings.SectionName));
         
-        services.AddSingleton<ITokenStore, InMemoryTokenStore>();
+        var keysDir = new DirectoryInfo(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "DistributedPetClient",
+            "keys"));
+
+        services.AddDataProtection()
+            .PersistKeysToFileSystem(keysDir)
+            .SetApplicationName("DistributedPetClient");
+        
+        // services.AddSingleton<ITokenStore, InMemoryTokenStore>();
+        services.AddSingleton<ITokenStore, PersistentTokenStore>();
         services.AddTransient<AuthHeaderHandler>();
 
         // 1. Anonymous Auth client (used internally by AuthHeaderHandler for /refresh)
